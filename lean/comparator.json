@@ -1,0 +1,19 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "C49aSunflowerCapacity.strongly_three_sunflower_free_iff",
+    "C49aSunflowerCapacity.opposite_port_gluing_theorem",
+    "C49aSunflowerCapacity.zero_pad_preserves_strongly_three_sunflower_free",
+    "C49aSunflowerCapacity.block_26_world_record",
+    "C49aSunflowerCapacity.chain_family_exact_cardinality",
+    "C49aSunflowerCapacity.erdos_szemeredi_3sunflower_free_capacity_lower_bound",
+    "C49aSunflowerCapacity.perron_root_exact_bracket_and_dominance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

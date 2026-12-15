@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
+version: v0.4
+project:
+  name: End-to-End Formalization of the Erdos-Szemeredi 3-Sunflower-Free Capacity Lower Bound C_49a > 1.570659483828804
+  description: Standalone zero-Mathlib Lean 4.35.0 end-to-end formalization of the Erdos-Szemeredi 3-sunflower-free capacity world record C_49a >= (26537 + sqrt(589290928))^(1/24) > 1.570659483828804. Directly defines 3-sunflowers, Sperner antichains, and strong 3-sunflower-freeness on Fin n -> Bool, proves the Deuber-Erdos-Gunderson-Kostochka-Meyer opposite-port gluing lemma, constructs the explicit 105,858-set 26-point S_5/A_5 parity-conjugation block B_26* with exact port counts (16036, 26537, 26537, 36748), establishes exact chain cardinalities on 24*k + 2 points for all k >= 1, and proves end-to-end that for all sufficiently large n there exists a 3-sunflower-free Sperner family F on Fin n with |F| > (1.570659483828804)^n. Zero imports, zero sorry, zero native_decide, zero external oracle.
+  authors:
+  - name: Reid Ryo Kawane
+    orcid: 0009-0001-5616-7112
+    github: mrsoarer-rgb
+  responsible_maintainers:
+  - name: Reid Ryo Kawane
+    orcid: 0009-0001-5616-7112
+    github: mrsoarer-rgb
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - cs.LO
+  msc2020:
+  - 05D05
+  - 05B30
+  - 03B35
+  - 68V15
+sources:
+- title: An Algebraic S_5/A_5 Parity-Conjugation Construction for the Erdos-Szemeredi 3-Sunflower-Free Capacity (C_49a > 1.570659483828804)
+  authors:
+  - name: Reid Ryo Kawane
+    orcid: 0009-0001-5616-7112
+  id: https://doi.org/10.5281/zenodo.25244557
+  type: original-proof
+  relationship: other
+  author_endorsement: participated
+  note: Complete self-contained end-to-end Lean 4.35.0 proof of Theorems 1-3 of the companion Zenodo preprint (unrefereed); no external computational oracle or unformalized gap remains.
+- title: 'Optimization Constants in Mathematics: C_49a (Erdos-Szemeredi 3-sunflower-free capacity)'
+  authors:
+  - Terence Tao
+  id: https://github.com/teorth/optimizationproblems/blob/main/constants/49a.md
+  type: other
+  relationship: background
+  author_endorsement: not-contacted
+status:
+  scope: Complete end-to-end standalone zero-Mathlib Lean 4.35.0 proof of the Erdos-Szemeredi 3-sunflower-free capacity lower bound C_49a > 1.570659483828804 (all 7 target theorems proved directly on Fin n -> Bool with zero imports, zero sorry, zero native_decide, zero external oracle, and standard axioms only).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  main_results:
+  - declaration: C49aSunflowerCapacity.strongly_three_sunflower_free_iff
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+  - declaration: C49aSunflowerCapacity.opposite_port_gluing_theorem
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+  - declaration: C49aSunflowerCapacity.zero_pad_preserves_strongly_three_sunflower_free
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    comparator_config: comparator.json
+  - declaration: C49aSunflowerCapacity.block_26_world_record
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+  - declaration: C49aSunflowerCapacity.chain_family_exact_cardinality
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+  - declaration: C49aSunflowerCapacity.erdos_szemeredi_3sunflower_free_capacity_lower_bound
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+  - declaration: C49aSunflowerCapacity.perron_root_exact_bracket_and_dominance
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms: []
+    comparator_config: comparator.json
+automation:
+  methods:
+  - method: manual
+    prompting_notes: Reid Ryo Kawane discovered the S_5/A_5 parity-conjugation construction, directed the 10-box algebraic proof architecture, and audited the formalization and verification results.
+  - method: agent
+    models:
+    - Gemini (Antigravity)
+    framework: Antigravity
+    tool_setup: Zero-Mathlib Lean 4.35.0 and lake comparator --paranoid across all 6 bundled kernels.
+  notes: AI-assisted formalization under human direction and audit; the complete end-to-end proof is mechanically verified with zero external imports, zero sorry, zero native_decide, and standard axioms only.
+review:
+  status: self-assessed
+  notes: Not externally peer reviewed. Complete end-to-end proof mechanically verified locally via Lean 4.35.0 and lake comparator --paranoid across all 6 kernels (Lean default, Lean paranoid, lean4lean, nanoda, con-leche, con-ron).
