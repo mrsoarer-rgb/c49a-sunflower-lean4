@@ -1,12 +1,13 @@
 /-
   PalomarSolution.lean
-  Standalone zero-Mathlib Lean 4.35.0 end-to-end proof of the Erdos-Szemeredi
-  3-sunflower-free capacity world record:
-
-      C_49a  >=  (26537 + sqrt(589290928))^(1/24)  >  1.570659483828804.
+  Standalone zero-Mathlib Lean 4.35.0 proof of the 7 target declarations in
+  PalomarChallenge.lean for the Erdos-Szemeredi 3-sunflower-free capacity
+  lower bound (C_49a > 1.570659483828804).
 
   All 7 target theorems compile with zero external imports, zero sorry, zero
-  native_decide, and standard axioms only.
+  native_decide, and standard axioms only. Passing from the recurrence's
+  asymptotic growth to the exact real radical limit C_49a >= (26537 + sqrt(589290928))^(1/24)
+  is an informal deduction outside this zero-Mathlib development.
 -/
 module
 
@@ -46,8 +47,36 @@ def portCount {m : Nat} (F : List (Fin (m + 2) → Bool)) (p0 p1 : Bool) : Nat :
     (S ⟨0, Nat.zero_lt_succ (m + 1)⟩ == p0) &&
     (S ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ m)⟩ == p1))).length
 
-/-- Exact right-port totals `(x_k, y_k)` after chaining `k` copies of the 26-point
-    block `B_26*` with port counts `(N_00, N_01, N_10, N_11) = (16036, 26537, 26537, 36748)`.
+/-- Zero-pad a subset of `Fin m` to a subset of `Fin n` by setting coordinates `≥ m`
+    to `false`. -/
+def padSet {m n : Nat} (S : Fin m → Bool) : Fin n → Bool :=
+  fun i => if h : i.val < m then S ⟨i.val, h⟩ else false
+
+/-- Glue two sets `a` on `Fin (m + 2)` and `b` on `Fin (n + 2)` by dropping the
+    internal ports `a 1` and `b 0`, keeping outer ports `(a 0, b 1)` at indices `(0, 1)`,
+    and placing the interior coordinates of `a` and `b` disjointly at indices `2 .. m + n + 1`. -/
+def glueSet {m n : Nat} (a : Fin (m + 2) → Bool) (b : Fin (n + 2) → Bool) :
+    Fin (m + n + 2) → Bool :=
+  fun i =>
+    if _h0 : i.val = 0 then a ⟨0, Nat.zero_lt_succ (m + 1)⟩
+    else if _h1 : i.val = 1 then b ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ n)⟩
+    else if hm : i.val < m + 2 then a ⟨i.val, hm⟩
+    else b ⟨i.val - m,
+      Nat.sub_lt_left_of_lt_add
+        (Nat.le_trans (Nat.le_add_right m 2) (Nat.le_of_not_lt hm))
+        (Nat.lt_of_lt_of_eq i.isLt (Nat.add_assoc m n 2))⟩
+
+/-- Opposite-port glued family formed from all pairs `(a, b) ∈ A × B` whose
+    internal ports `a 1` and `b 0` are opposite (`a 1 ≠ b 0`). -/
+def glueList {m n : Nat}
+    (A : List (Fin (m + 2) → Bool)) (B : List (Fin (n + 2) → Bool)) :
+    List (Fin (m + n + 2) → Bool) :=
+  A.flatMap (fun a =>
+    (B.filter (fun b => a ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ m)⟩ != b ⟨0, Nat.zero_lt_succ (n + 1)⟩)).map
+      (fun b => glueSet a b))
+
+/-- Exact right-port totals `(x_k, y_k)` after chaining `k` copies of a 26-point
+    block with port counts `(N_00, N_01, N_10, N_11) = (16036, 26537, 26537, 36748)`.
     Here `T = [[26537, 16036], [36748, 26537]]` and `(x_k, y_k)^T = T^k (1, 1)^T`. -/
 def chainPortPair : Nat → Nat × Nat
   | 0 => (1, 1)
@@ -248,14 +277,11 @@ private theorem length_eq_sum_ports {m : Nat} (F : List (Fin (m + 2) → Bool)) 
 
 -- Zero-padding
 
-private def padSet {m n : Nat} (S : Fin m → Bool) : Fin n → Bool :=
-  fun i => if h : i.val < m then S ⟨i.val, h⟩ else false
-
 theorem zero_pad_preserves_strongly_three_sunflower_free (m n : Nat) (hmn : m ≤ n)
     (F : List (Fin m → Bool)) (hF : StronglyThreeSunflowerFree m F) :
-    ∃ G : List (Fin n → Bool),
-      StronglyThreeSunflowerFree n G ∧ G.length = F.length := by
-  refine ⟨F.map (padSet (n := n)), ⟨?_, ?_⟩, List.length_map ..⟩
+    StronglyThreeSunflowerFree n (F.map (padSet (n := n))) ∧
+    (F.map (padSet (n := n))).length = F.length := by
+  refine ⟨⟨?_, ?_⟩, List.length_map ..⟩
   · apply nodup_map_of_inj _ hF.1
     intro A _ B _ heq
     funext i
@@ -277,14 +303,6 @@ theorem zero_pad_preserves_strongly_three_sunflower_free (m n : Nat) (hmn : m �
     exact ⟨rfl, rfl⟩
 
 -- Opposite-port gluing
-
-private def glueSet {m n : Nat} (a : Fin (m + 2) → Bool) (b : Fin (n + 2) → Bool) :
-    Fin (m + n + 2) → Bool :=
-  fun i =>
-    if h0 : i.val = 0 then a ⟨0, Nat.zero_lt_succ (m + 1)⟩
-    else if h1 : i.val = 1 then b ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ n)⟩
-    else if hm : i.val < m + 2 then a ⟨i.val, hm⟩
-    else b ⟨i.val - m, by omega⟩
 
 private theorem glueSet_p0 {m n : Nat} (a : Fin (m + 2) → Bool) (b : Fin (n + 2) → Bool) :
     glueSet a b ⟨0, Nat.zero_lt_succ (m + n + 1)⟩ = a ⟨0, Nat.zero_lt_succ (m + 1)⟩ := by
@@ -451,13 +469,6 @@ private theorem glueSet_hasNoWeightTwo {m n : Nat}
       rw [hb2eq, hb3eq] at h
       exact absurd h hne
 
-private def glueList {m n : Nat}
-    (A : List (Fin (m + 2) → Bool)) (B : List (Fin (n + 2) → Bool)) :
-    List (Fin (m + n + 2) → Bool) :=
-  A.flatMap (fun a =>
-    (B.filter (fun b => a ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ m)⟩ != b ⟨0, Nat.zero_lt_succ (n + 1)⟩)).map
-      (fun b => glueSet a b))
-
 private theorem portCount_glueList {m n : Nat}
     (A : List (Fin (m + 2) → Bool)) (B : List (Fin (n + 2) → Bool)) (p0 p1 : Bool) :
     portCount (glueList A B) p0 p1 =
@@ -525,24 +536,23 @@ theorem opposite_port_gluing_theorem (m n : Nat)
     (A : List (Fin (m + 2) → Bool)) (B : List (Fin (n + 2) → Bool))
     (hA : StronglyThreeSunflowerFree (m + 2) A)
     (hB : StronglyThreeSunflowerFree (n + 2) B) :
-    ∃ C : List (Fin (m + n + 2) → Bool),
-      StronglyThreeSunflowerFree (m + n + 2) C ∧
-      portCount C false false =
-        portCount A false false * portCount B true false +
-        portCount A false true * portCount B false false ∧
-      portCount C false true =
-        portCount A false false * portCount B true true +
-        portCount A false true * portCount B false true ∧
-      portCount C true false =
-        portCount A true false * portCount B true false +
-        portCount A true true * portCount B false false ∧
-      portCount C true true =
-        portCount A true false * portCount B true true +
-        portCount A true true * portCount B false true ∧
-      C.length =
-        portCount C false false + portCount C false true +
-        portCount C true false + portCount C true true := by
-  refine ⟨glueList A B, ⟨?_, ?_⟩,
+    StronglyThreeSunflowerFree (m + n + 2) (glueList A B) ∧
+    portCount (glueList A B) false false =
+      portCount A false false * portCount B true false +
+      portCount A false true * portCount B false false ∧
+    portCount (glueList A B) false true =
+      portCount A false false * portCount B true true +
+      portCount A false true * portCount B false true ∧
+    portCount (glueList A B) true false =
+      portCount A true false * portCount B true false +
+      portCount A true true * portCount B false false ∧
+    portCount (glueList A B) true true =
+      portCount A true false * portCount B true true +
+      portCount A true true * portCount B false true ∧
+    (glueList A B).length =
+      portCount (glueList A B) false false + portCount (glueList A B) false true +
+      portCount (glueList A B) true false + portCount (glueList A B) true true := by
+  refine ⟨⟨?_, ?_⟩,
     portCount_glueList A B false false,
     portCount_glueList A B false true,
     portCount_glueList A B true false,
@@ -1995,7 +2005,7 @@ private theorem B26_port_numbers :
     (allBoxes.map (fun b => corePortCount (coreFam (boxCore b)) true  true  * (pendFam (boxLeft b)).length * (pendFam (boxRight b)).length)).sum = 36748 := by
   decide
 
-theorem block_26_world_record :
+theorem block_26_construction :
     ∃ F : List (Fin 26 → Bool),
       StronglyThreeSunflowerFree 26 F ∧
       F.length = 105858 ∧
@@ -2032,16 +2042,16 @@ private theorem chain_family_strong (k : Nat) (hk : 1 ≤ k) :
   | succ m ih =>
     cases m with
     | zero =>
-      rcases block_26_world_record with ⟨F, hF, hlen, h00, h01, h10, h11⟩
+      rcases block_26_construction with ⟨F, hF, hlen, h00, h01, h10, h11⟩
       refine ⟨F, hF, ?_, ?_, ?_⟩
       · simp [chainPortPair, h00, h10]
       · simp [chainPortPair, h01, h11]
       · simp [chainSize, chainPortPair, hlen]
     | succ m' =>
       rcases ih (Nat.succ_le_succ (Nat.zero_le m')) with ⟨A, hA, hx, hy, _⟩
-      rcases block_26_world_record with ⟨B, hB, _, b00, b01, b10, b11⟩
-      rcases opposite_port_gluing_theorem (24 * (m' + 1)) 24 A B hA hB with
-        ⟨C, hC, c00, c01, c10, c11, clen⟩
+      rcases block_26_construction with ⟨B, hB, _, b00, b01, b10, b11⟩
+      have ⟨hC, c00, c01, c10, c11, clen⟩ := opposite_port_gluing_theorem (24 * (m' + 1)) 24 A B hA hB
+      let C := glueList A B
       have hx' : portCount C false false + portCount C true false = (chainPortPair (m' + 2)).1 := by
         rw [c00, c10, b00, b10, chainPortPair_succ (m' + 1)]
         have hstep :
@@ -2060,7 +2070,11 @@ private theorem chain_family_strong (k : Nat) (hk : 1 ≤ k) :
         rw [hstep, hx, hy]
       have hlen' : C.length = chainSize (m' + 2) := by
         unfold chainSize
-        rw [← hx', ← hy', clen]
+        rw [← hx', ← hy']
+        change (glueList A B).length = _
+        rw [clen]
+        change _ = (portCount (glueList A B) false false + portCount (glueList A B) true false) +
+                   (portCount (glueList A B) false true + portCount (glueList A B) true true)
         omega
       exact ⟨C, hC, hx', hy', hlen'⟩
 
@@ -2239,7 +2253,8 @@ theorem erdos_szemeredi_3sunflower_free_capacity_lower_bound :
   have hle_n : 24 * k + 2 ≤ n := by omega
   have hn_le : n ≤ 24 * k + 25 := by omega
   rcases chain_family_exact_cardinality k hk1 with ⟨F0, hF0, hlen0⟩
-  rcases zero_pad_preserves_strongly_three_sunflower_free (24 * k + 2) n hle_n F0 hF0 with ⟨F, hF, hlenF⟩
+  have ⟨hF, hlenF⟩ := zero_pad_preserves_strongly_three_sunflower_free (24 * k + 2) n hle_n F0 hF0
+  let F := F0.map (padSet (n := n))
   have ⟨h3sf, hsp⟩ := (strongly_three_sunflower_free_iff n F).mp hF
   refine ⟨F, h3sf, hsp, ?_⟩
   rw [hlenF, hlen0]

@@ -2,16 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 version: v0.4
 project:
-  name: End-to-End Formalization of the Erdos-Szemeredi 3-Sunflower-Free Capacity Lower Bound C_49a > 1.570659483828804
-  description: Standalone zero-Mathlib Lean 4.35.0 end-to-end formalization of the Erdos-Szemeredi 3-sunflower-free capacity world record C_49a >= (26537 + sqrt(589290928))^(1/24) > 1.570659483828804. Directly defines 3-sunflowers, Sperner antichains, and strong 3-sunflower-freeness on Fin n -> Bool, proves the Deuber-Erdos-Gunderson-Kostochka-Meyer opposite-port gluing lemma, constructs the explicit 105,858-set 26-point S_5/A_5 parity-conjugation block B_26* with exact port counts (16036, 26537, 26537, 36748), establishes exact chain cardinalities on 24*k + 2 points for all k >= 1, and proves end-to-end that for all sufficiently large n there exists a 3-sunflower-free Sperner family F on Fin n with |F| > (1.570659483828804)^n. Zero imports, zero sorry, zero native_decide, zero external oracle.
+  name: Formalization of a Lower Bound (> 1.570659483828804) on the Erdos-Szemeredi 3-Sunflower-Free Capacity C_49a
+  description: Standalone zero-Mathlib Lean 4.35.0 formalization of a lower bound on the Erdos-Szemeredi 3-sunflower-free capacity C_49a. Directly on Fin n -> Bool, the compared declarations define 3-sunflowers, Sperner families, strong 3-sunflower-freeness, zero-padding, and opposite-port gluing; adapt Lemma 4.4 of Deuber, Erdos, Gunderson, Kostochka, and Meyer (1997) by proving strong 3-sunflower-freeness and 2x2 port transfer-matrix multiplication for the explicitly defined glued family glueList A B; establish the original 105,858-set 26-point block construction with port counts (16036, 26537, 26537, 36748) from the companion preprint; prove exact chain cardinalities on 24*k + 2 points for all k >= 1; prove that for all sufficiently large n there exists a 3-sunflower-free Sperner family F on Fin n with 1570659483828804^n < |F| * 1000000000000000^n; and certify a cleared-integer 15-decimal bracket for (26537 + sqrt(589290928))^(1/24) strictly exceeding the comparison value (26499 + sqrt(588663556))^(1/24) from Gupta's 26-point construction (14 Dec 2026) by more than 6.5621385e-5. Passing from the recurrence's asymptotic growth to the exact real radical capacity lower bound C_49a >= (26537 + sqrt(589290928))^(1/24) is an informal deduction outside this zero-Mathlib development. Stronger lower bounds on C_49a are listed on teorth/optimizationproblems as of 16 Dec 2026 (up to > 1.571634061627).
   authors:
-  - name: Reid Ryo Kawane
-    orcid: 0009-0001-5616-7112
-    github: mrsoarer-rgb
+  - Reid Ryo Kawane
   responsible_maintainers:
-  - name: Reid Ryo Kawane
-    orcid: 0009-0001-5616-7112
-    github: mrsoarer-rgb
+  - Reid Ryo Kawane
   license: Apache-2.0
 classification:
   arxiv:
@@ -23,15 +19,36 @@ classification:
   - 03B35
   - 68V15
 sources:
+- title: Intersection statements for systems of sets
+  authors:
+  - W. A. Deuber
+  - P. Erdős
+  - D. S. Gunderson
+  - A. V. Kostochka
+  - A. G. Meyer
+  id: https://doi.org/10.1006/jcta.1997.2778
+  type: paper
+  location: Lemma 4.4, J. Combin. Theory Ser. A 79 (1997), 118-132
+  relationship: adapts
+  author_endorsement: not-contacted
+  note: opposite_port_gluing_theorem adapts Lemma 4.4 to explicit Fin (m + 2) -> Bool lists and proves strong 3-sunflower-freeness and exact 2x2 port-count transfer-matrix multiplication for the explicitly defined glued family glueList A B.
 - title: An Algebraic S_5/A_5 Parity-Conjugation Construction for the Erdos-Szemeredi 3-Sunflower-Free Capacity (C_49a > 1.570659483828804)
   authors:
-  - name: Reid Ryo Kawane
-    orcid: 0009-0001-5616-7112
+  - Reid Ryo Kawane
   id: https://doi.org/10.5281/zenodo.25244557
-  type: original-proof
-  relationship: other
+  type: paper
+  location: Theorems 1-3, Zenodo preprint v1.0.0 (15 Dec 2026)
+  relationship: formalizes
   author_endorsement: participated
-  note: Complete self-contained end-to-end Lean 4.35.0 proof of Theorems 1-3 of the companion Zenodo preprint (unrefereed); no external computational oracle or unformalized gap remains.
+  note: Formalizes the original 105,858-set 26-point block construction, exact chain cardinalities, eventual decimal-base family-size bound, and cleared-integer radical bracket from the companion Zenodo preprint (unrefereed). Passing from the recurrence's asymptotic growth to the real extremal limit C_49a is an informal deduction not formalized in Lean.
+- title: A lower bound for the Erdős-Szemerédi 3-sunflower-free capacity from a re-optimised 26-point block
+  authors:
+  - Manan Gupta
+  id: https://github.com/mnn31/sunflower-49a/tree/be47d47aee7f50af90993df0ef80125a697b6db7
+  type: other
+  relationship: background
+  author_endorsement: not-contacted
+  note: Source of the 105,730-set 26-point comparison block (14 Dec 2026, port counts (16046, 26499, 26499, 36686)) with comparison value (26499 + sqrt(588663556))^(1/24) (< 1.570593862443118) compared in perron_root_exact_bracket_and_dominance.
 - title: 'Optimization Constants in Mathematics: C_49a (Erdos-Szemeredi 3-sunflower-free capacity)'
   authors:
   - Terence Tao
@@ -39,8 +56,9 @@ sources:
   type: other
   relationship: background
   author_endorsement: not-contacted
+  note: Problem definition and dated comparison table of known lower bounds on C_49a (as of 16 Dec 2026, stronger bounds up to > 1.571634061627 are listed).
 status:
-  scope: Complete end-to-end standalone zero-Mathlib Lean 4.35.0 proof of the Erdos-Szemeredi 3-sunflower-free capacity lower bound C_49a > 1.570659483828804 (all 7 target theorems proved directly on Fin n -> Bool with zero imports, zero sorry, zero native_decide, zero external oracle, and standard axioms only).
+  scope: Standalone zero-Mathlib Lean 4.35.0 formalization (zero imports, zero sorry, zero native_decide, standard axioms only) proving the 7 compared declarations on Fin n -> Bool, including exact chain cardinalities on 24*k + 2 points, the eventual family-size bound 1570659483828804^n < |F| * 1000000000000000^n, and the cleared-integer 15-decimal radical bracket and comparison against Gupta's 26-point construction value (26499 + sqrt(588663556))^(1/24). Because this zero-Mathlib development does not define real numbers or limits, passing from the recurrence's asymptotic growth to the exact radical capacity lower bound C_49a = lim_{n -> infty} f(n)^(1/n) >= (26537 + sqrt(589290928))^(1/24) is an informal deduction.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -71,7 +89,7 @@ status:
     - propext
     - Quot.sound
     comparator_config: comparator.json
-  - declaration: C49aSunflowerCapacity.block_26_world_record
+  - declaration: C49aSunflowerCapacity.block_26_construction
     file: PalomarSolution.lean
     sorry_count: 0
     axioms:
@@ -103,13 +121,13 @@ status:
 automation:
   methods:
   - method: manual
-    prompting_notes: Reid Ryo Kawane discovered the S_5/A_5 parity-conjugation construction, directed the 10-box algebraic proof architecture, and audited the formalization and verification results.
+    prompting_notes: Reid Ryo Kawane discovered the original 26-point block construction, directed the formalization, and audited the verification results.
   - method: agent
     models:
     - Gemini (Antigravity)
     framework: Antigravity
     tool_setup: Zero-Mathlib Lean 4.35.0 and lake comparator --paranoid across all 6 bundled kernels.
-  notes: AI-assisted formalization under human direction and audit; the complete end-to-end proof is mechanically verified with zero external imports, zero sorry, zero native_decide, and standard axioms only.
+  notes: AI-assisted formalization under human direction and audit; the 7 compared declarations are mechanically verified with zero external imports, zero sorry, zero native_decide, and standard axioms only.
 review:
   status: self-assessed
-  notes: Not externally peer reviewed. Complete end-to-end proof mechanically verified locally via Lean 4.35.0 and lake comparator --paranoid across all 6 kernels (Lean default, Lean paranoid, lean4lean, nanoda, con-leche, con-ron).
+  notes: Not externally peer reviewed. Mechanically verified locally via Lean 4.35.0 and lake comparator --paranoid across all 6 kernels (Lean default, Lean paranoid, lean4lean, nanoda, con-leche, con-ron).
