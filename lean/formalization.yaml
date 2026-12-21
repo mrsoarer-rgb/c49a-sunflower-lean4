@@ -14,10 +14,10 @@ classification:
   - math.CO
   - cs.LO
   msc2020:
-  - 05D05
-  - 05B30
-  - 03B35
-  - 68V15
+  - "05D05"
+  - "05B30"
+  - "03B35"
+  - "68V15"
 sources:
 - title: Intersection statements for systems of sets
   authors:
@@ -36,7 +36,7 @@ sources:
   authors:
   - Reid Ryo Kawane
   id: https://doi.org/10.5281/zenodo.25244557
-  type: paper
+  type: preprint
   location: Theorems 1-3, Zenodo preprint v1.0.0 (15 Dec 2026)
   relationship: formalizes
   author_endorsement: participated
